@@ -1,0 +1,4 @@
+# The app's custom colours are designed for a light background,
+# so always use the light theme (even if the computer is in dark mode).
+[theme]
+base = "light"

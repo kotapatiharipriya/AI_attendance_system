@@ -1,0 +1,30 @@
+streamlit
+# Utilitites
+numpy
+pandas
+
+# FACE RECOGNITION
+scikit-learn
+dlib-bin
+git+https://github.com/ageitgey/face_recognition_models
+setuptools<70.0.0
+
+
+supabase
+bcrypt
+
+
+
+segno
+pillow
+
+
+
+librosa
+resemblyzer
+
+# Voice recognition needs torch. On Linux servers (e.g. Streamlit Cloud) use the small
+# CPU-only build (~190 MB) instead of the default GPU build (~2.5 GB), which is too big.
+# Requires Python 3.12.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.12.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
+torch ; sys_platform != "linux"
