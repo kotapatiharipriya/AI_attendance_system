@@ -4,6 +4,8 @@ SnapClass takes classroom attendance from **a photo of the class** or **a voice 
 
 Built with Streamlit, dlib face recognition, Resemblyzer voice recognition, and Supabase.
 
+**Live demo:** https://aiattendancesys.streamlit.app/
+
 ## Features
 
 **For teachers**
@@ -16,7 +18,7 @@ Built with Streamlit, dlib face recognition, Resemblyzer voice recognition, and 
 
 **For students**
 - Log in by looking at the camera, with no password
-- First-time students register with their name, a face photo and an optional voice sample
+- First-time students register with their name, 3 face photos and an optional voice sample
 - Enroll in subjects by code or link, and see how many classes they attended
 
 ## How it works
@@ -24,7 +26,7 @@ Built with Streamlit, dlib face recognition, Resemblyzer voice recognition, and 
 | Step | Face | Voice |
 |---|---|---|
 | Turn input into numbers | dlib finds each face and produces a 128-number "embedding" | Resemblyzer turns each spoken segment into a 256-number embedding |
-| Match | A linear SVM picks the most likely student, then a distance check (≤ 0.6) rejects strangers | Cosine similarity against enrolled students, with a threshold of 0.65 |
+| Match | Each face is compared with every saved photo of each student; the closest one wins if it is close enough (≤ 0.5 for class photos, ≤ 0.45 for login), otherwise it is "Unknown" | Cosine similarity against enrolled students, with a threshold of 0.65 |
 | Result | Present if matched in any photo | Present if their voice is matched in the recording |
 
 Embeddings are stored in Supabase, so no raw photos or audio are kept.
