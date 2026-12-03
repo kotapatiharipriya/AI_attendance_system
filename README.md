@@ -79,8 +79,4 @@ The app opens at http://localhost:8501.
 ./.venv/bin/python -m pytest tests
 ```
 
-## Limitations
 
-- **Face login can be fooled by a photo.** There is no check that a live person is in front of the camera, so this is a learning project and not suitable for high-stakes use.
-- Accuracy drops with poor lighting, side-on faces, or very small faces in wide classroom shots.
-- Voice attendance works best when students speak one at a time in a quiet room.
