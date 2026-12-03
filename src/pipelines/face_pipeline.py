@@ -82,11 +82,15 @@ def train_classifier():
     return bool(get_trained_model())
 
 
-# Max distance between two face fingerprints to count as the same person (dlib's standard value)
-RESEMBLANCE_THRESHOLD = 0.6
+# Max distance between two face fingerprints to count as the same person.
+# dlib's usual value is 0.6, but that is too loose for people who look alike
+# (e.g. family members), so we are stricter:
+RESEMBLANCE_THRESHOLD = 0.6   # registration: is a new photo the same person as the earlier ones?
+ATTENDANCE_THRESHOLD = 0.5    # classroom photos
+LOGIN_THRESHOLD = 0.45        # face login: strictest, since it opens someone's account
 
 
-def best_match(encoding, model_data):
+def best_match(encoding, model_data, threshold=ATTENDANCE_THRESHOLD):
     """Find the registered student whose closest saved photo is nearest to this face.
 
     Returns (student_id or None, distance or None).
@@ -97,12 +101,12 @@ def best_match(encoding, model_data):
     distances = np.linalg.norm(model_data['X'] - encoding, axis=1)
     i = int(np.argmin(distances))
     distance = float(distances[i])
-    if distance <= RESEMBLANCE_THRESHOLD:
+    if distance <= threshold:
         return int(model_data['y'][i]), distance
     return None, distance
 
 
-def analyze_faces(class_image_np):
+def analyze_faces(class_image_np, threshold=ATTENDANCE_THRESHOLD):
     """Detect and identify every face in a photo.
 
     Returns a list of dicts, one per face:
@@ -113,7 +117,7 @@ def analyze_faces(class_image_np):
 
     results = []
     for box, encoding in detect_faces(class_image_np):
-        student_id, distance = best_match(encoding, model_data)
+        student_id, distance = best_match(encoding, model_data, threshold)
         results.append({'box': box, 'student_id': student_id, 'distance': distance})
 
     # One person can only appear once per photo: if two faces matched the same
@@ -133,8 +137,9 @@ def analyze_faces(class_image_np):
     return results
 
 
-def predict_attendance(class_image_np):
-    faces = analyze_faces(class_image_np)
+def predict_attendance(class_image_np, threshold=LOGIN_THRESHOLD):
+    """Used for face login: which registered student (if any) is in this photo."""
+    faces = analyze_faces(class_image_np, threshold)
 
     model_data = get_trained_model()
     all_students = sorted(set(model_data['y'].tolist())) if model_data else []

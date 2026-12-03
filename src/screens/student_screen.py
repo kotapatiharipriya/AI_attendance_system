@@ -142,13 +142,27 @@ def student_screen():
                     all_students = get_all_students()
                     student = next((s for s in all_students if s['student_id']==student_id), None)
 
-                    if student:
-                        st.session_state.is_logged_in = True
-                        st.session_state.user_role = 'student'
-                        st.session_state.student_data = student
-                        st.toast(f'Welcome Back {student['name']}')
-                        time.sleep(1)
-                        st.rerun()
+                    if student and st.session_state.get('not_me_photo') == photo_source.file_id:
+                        # They said the match was wrong: let them register instead
+                        st.info("OK, let's register you as a new student.")
+                        show_registration = True
+                    elif student:
+                        # Ask before logging in, in case the face was matched to the wrong person
+                        with st.container(border=True):
+                            st.subheader(f"Are you {student['name'].strip()}?")
+                            yes_col, no_col = st.columns(2)
+                            with yes_col:
+                                if st.button("Yes, that's me", type='primary', width='stretch', key='login_yes'):
+                                    st.session_state.is_logged_in = True
+                                    st.session_state.user_role = 'student'
+                                    st.session_state.student_data = student
+                                    st.toast(f'Welcome Back {student['name']}')
+                                    time.sleep(1)
+                                    st.rerun()
+                            with no_col:
+                                if st.button("No, I'm a new student", type='tertiary', width='stretch', key='login_no'):
+                                    st.session_state.not_me_photo = photo_source.file_id
+                                    st.rerun()
                 else:
                     st.info('Face not recognized! You might be a new student!')
                     show_registration = True
